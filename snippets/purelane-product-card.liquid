@@ -1,0 +1,70 @@
+{%- comment -%}
+  Purelane product card.
+  Accepts:
+    product        — required, a Shopify product object
+    badge_override — optional string, overrides the metafield-driven pill
+    reveal_class    — optional string, e.g. 'pl-rv-d1' for staggered reveal
+{%- endcomment -%}
+
+{%- liquid
+  assign badge_text = badge_override
+  if badge_text == blank and product.metafields.custom.badge_text != blank
+    assign badge_text = product.metafields.custom.badge_text.value
+  endif
+
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value
+-%}
+
+<article class="pl-glass pl-card pl-rv {{ reveal_class }}">
+  <div class="pl-shot">
+    {%- if badge_text != blank -%}
+      <span class="pl-pill">{{ badge_text }}</span>
+    {%- endif -%}
+
+    {%- if product.featured_image -%}
+      {{ product.featured_image | image_url: width: 400 | image_tag:
+        loading: 'lazy',
+        widths: '200,300,400',
+        alt: product.featured_image.alt | default: product.title
+      }}
+    {%- else -%}
+      <span class="pl-noimg">Image coming soon</span>
+    {%- endif -%}
+
+    {%- if product.available == false -%}
+      <span class="pl-sold">Sold out</span>
+    {%- endif -%}
+  </div>
+
+  <h4>
+    <a href="{{ product.url }}">{{ product.title }}</a>
+  </h4>
+
+  {%- if rating != blank -%}
+    <div class="pl-rate">
+      <b>★ {{ rating }}</b>
+      {%- if rating_count != blank -%} · {{ rating_count }} reviews{%- endif -%}
+    </div>
+  {%- endif -%}
+
+  <div class="pl-pr">
+    <strong>{{ product.price | money_without_trailing_zeros }}</strong>
+    {%- if product.compare_at_price > product.price -%}
+      <s>{{ product.compare_at_price | money_without_trailing_zeros }}</s>
+      {%- assign pct_off = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price -%}
+      <em>{{ pct_off | round }}% off</em>
+    {%- endif -%}
+  </div>
+
+  {%- if product.available -%}
+    {%- form 'product', product -%}
+      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+      <button type="submit" class="pl-btn pl-btn-ghost pl-btn-sm" {% if product.selected_or_first_available_variant.available == false %}disabled{% endif %}>
+        Add to cart
+      </button>
+    {%- endform -%}
+  {%- else -%}
+    <button type="button" class="pl-btn pl-btn-ghost pl-btn-sm" disabled>Sold out</button>
+  {%- endif -%}
+</article>

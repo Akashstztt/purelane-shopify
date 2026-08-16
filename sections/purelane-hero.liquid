@@ -1,0 +1,132 @@
+{{ 'purelane-sections.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'purelane-sections.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign featured_product = section.settings.featured_product
+-%}
+
+<section class="pl-scope pl-hero" id="{{ section.id }}">
+  {%- if section.settings.background_image -%}
+    <div class="pl-hero-bg" aria-hidden="true">
+      {{ section.settings.background_image | image_url: width: 1920 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '750,1100,1500,1920' }}
+    </div>
+  {%- endif -%}
+
+  <div class="pl-hero-grid">
+    <div class="pl-hero-copy">
+      <h1 class="pl-d1 pl-rv in">
+        {{ section.settings.heading_line_1 }}<br>
+        {{ section.settings.heading_line_2 }}<br>
+        <span class="pl-lime">{{ section.settings.heading_highlight }}</span>
+      </h1>
+
+      <div class="pl-rule pl-rv pl-rv-d1">
+        <i></i>
+        {% render 'purelane-icon', icon: 'leaf' %}
+        <i></i>
+      </div>
+
+      {%- if section.settings.subheading != blank -%}
+        <p class="pl-lede pl-rv pl-rv-d2">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+
+      <div class="pl-hero-cta pl-rv pl-rv-d3">
+        {%- if section.settings.primary_label != blank -%}
+          <a class="pl-btn pl-btn-primary" href="{{ section.settings.primary_link | default: '#' }}">
+            {{ section.settings.primary_label }}
+            {% render 'purelane-icon', icon: 'arrow' %}
+          </a>
+        {%- endif -%}
+        {%- if section.settings.secondary_label != blank -%}
+          <a class="pl-btn pl-btn-ghost" href="{{ section.settings.secondary_link | default: '#' }}">{{ section.settings.secondary_label }}</a>
+        {%- endif -%}
+      </div>
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="pl-badgestrip pl-rv pl-rv-d4">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'badge' -%}
+              <div class="pl-glass-2" {{ block.shopify_attributes }}>
+                {% render 'purelane-icon', icon: block.settings.icon %}
+                {{ block.settings.label }}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if featured_product -%}
+      <div class="pl-hero-prod">
+        {%- if featured_product.featured_image -%}
+          {{ featured_product.featured_image | image_url: width: 700 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '350,500,700', alt: featured_product.title }}
+        {%- endif -%}
+        <div class="pl-glass-2 pl-ptag">
+          <span><strong>{{ featured_product.price | money_without_trailing_zeros }}</strong>
+          {%- if featured_product.compare_at_price > featured_product.price -%}
+            <s>{{ featured_product.compare_at_price | money_without_trailing_zeros }}</s>
+          {%- endif -%}</span>
+          {%- if featured_product.compare_at_price > featured_product.price -%}
+            {%- assign pct_off = featured_product.compare_at_price | minus: featured_product.price | times: 100.0 | divided_by: featured_product.compare_at_price -%}
+            <span class="cut">{{ pct_off | round }}% off</span>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane hero",
+  "tag": "section",
+  "class": "section-purelane-hero",
+  "settings": [
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "heading_line_1", "label": "Heading, line 1", "default": "Clean" },
+    { "type": "text", "id": "heading_line_2", "label": "Heading, line 2", "default": "That" },
+    { "type": "text", "id": "heading_highlight", "label": "Heading, highlighted line", "default": "Lasts" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it." },
+    { "type": "header", "content": "Buttons" },
+    { "type": "text", "id": "primary_label", "label": "Primary button label", "default": "Shop now" },
+    { "type": "url", "id": "primary_link", "label": "Primary button link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary button label", "default": "How it works" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary button link" },
+    { "type": "header", "content": "Featured product" },
+    { "type": "product", "id": "featured_product", "label": "Product to feature", "info": "Price, compare-at price and image come from this product." },
+    { "type": "header", "content": "Background" },
+    { "type": "image_picker", "id": "background_image", "label": "Background image", "info": "Optional. Replaces the prototype's animated water background." }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Trust badge",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "sparkle", "label": "Sparkle" }
+          ],
+          "default": "leaf"
+        },
+        { "type": "text", "id": "label", "label": "Label", "default": "Plant powered" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "Purelane hero",
+      "blocks": [
+        { "type": "badge", "settings": { "icon": "leaf", "label": "Plant powered" } },
+        { "type": "badge", "settings": { "icon": "shield", "label": "Kids & pet safe" } },
+        { "type": "badge", "settings": { "icon": "sparkle", "label": "Zero harsh chem" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
